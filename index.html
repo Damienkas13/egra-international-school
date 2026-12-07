@@ -60,6 +60,79 @@
       text-align: center;
       margin-top: 35px;
     }
+    
+/* EGRA PROFESSIONAL REPORT CARD DESIGN */
+
+#reportCardModule {
+  background: #ffffff;
+  padding: 35px;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  margin: 25px auto;
+}
+
+#reportResult {
+  margin-top: 25px;
+}
+
+#reportResult #printReport {
+  background: #ffffff;
+  border: 3px solid #102b59;
+  padding: 35px;
+  max-width: 900px;
+  margin: 20px auto;
+  text-align: center;
+  color: #172554;
+}
+
+#printReport h2 {
+  color: #102b59;
+  font-size: 25px;
+  border-bottom: 3px solid #c9a227;
+  padding-bottom: 15px;
+}
+
+#printReport h3 {
+  color: #102b59;
+  margin: 12px 0;
+}
+
+#printReport table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 25px 0;
+}
+
+#printReport th {
+  background: #102b59;
+  color: white;
+  padding: 12px;
+}
+
+#printReport td {
+  border: 1px solid #c9a227;
+  padding: 12px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printReport,
+  #printReport * {
+    visibility: visible;
+  }
+
+  #printReport {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 2px solid #102b59;
+  }
+}
+
   </style>
 </head>
 <body>
