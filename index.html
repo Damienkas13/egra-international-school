@@ -235,6 +235,21 @@ console.log("EGRA INTERNATIONAL SCHOOL connected!");
     <option value="en">English</option>
     <option value="fr">Français</option>
   </select>
+  <br><br>
+
+<label>Academic Year / Année scolaire</label>
+<input id="academicYear" type="text" value="2026-2027">
+
+<label>Term / Trimestre</label>
+<select id="schoolTerm">
+  <option>Term 1</option>
+  <option>Term 2</option>
+  <option>Term 3</option>
+  <option>Term 4</option>
+</select>
+
+<label>Date of Issue / Date de délivrance</label>
+<input id="issueDate" type="date">
 
   <h3>Subject Marks / Notes par matière</h3>
 
@@ -277,6 +292,9 @@ function generateReport() {
   const admission = document.getElementById("admissionNumber").value;
   const studentClass = document.getElementById("studentClass").value;
   const language = document.getElementById("reportLanguage").value;
+  const academicYear = document.getElementById("academicYear").value;
+const term = document.getElementById("schoolTerm").value;
+const issueDate = document.getElementById("issueDate").value;
 
   const subjects = document.querySelectorAll(".subject");
   const marks = document.querySelectorAll(".mark");
@@ -330,6 +348,9 @@ function generateReport() {
       <p>Student: ${escapeHTML(name)}</p>
       <p>Admission: ${escapeHTML(admission)}</p>
       <p>Class: ${escapeHTML(studentClass)}</p>
+      <p>Academic Year: ${escapeHTML(academicYear)}</p>
+<p>Term: ${escapeHTML(term)}</p>
+<p>Date of Issue: ${escapeHTML(issueDate)}</p>
       <table border="1" cellpadding="8" width="100%">
         <tr><th>Subject / Matière</th><th>Mark / Note</th></tr>
         ${rows}
