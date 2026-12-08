@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -231,6 +231,9 @@ console.log("EGRA INTERNATIONAL SCHOOL connected!");
 
   <label>Student Name / Nom de l'élève</label>
   <input id="studentName" type="text" placeholder="Student full name">
+  
+<label>Student Photograph / Photo de l'élève</label>
+<input id="studentPhoto" type="file" accept="image/*">
 
   <label>Admission Number / Numéro d'admission</label>
   <input id="admissionNumber" type="text" placeholder="Admission number">
@@ -309,6 +312,9 @@ function generateReport() {
   const academicYear = document.getElementById("academicYear").value;
 const term = document.getElementById("schoolTerm").value;
 const issueDate = document.getElementById("issueDate").value;
+
+const photoFile = document.getElementById("studentPhoto").files[0];
+const photoURL = photoFile ? URL.createObjectURL(photoFile) : "";
   
 const teacherComments = document.getElementById("teacherComments").value;
 const classPosition = document.getElementById("classPosition").value;
@@ -364,12 +370,19 @@ const classPosition = document.getElementById("classPosition").value;
     <img src="egra-school-logo.png" alt="EGRA School Logo" class="school-logo">
       <h2>EGRA INTERNATIONAL SCHOOL</h2>
       <h3>${title}</h3>
-      <p>Student: ${escapeHTML(name)}</p>
-      <p>Admission: ${escapeHTML(admission)}</p>
-      <p>Class: ${escapeHTML(studentClass)}</p>
-      <p>Academic Year: ${escapeHTML(academicYear)}</p>
-<p>Term: ${escapeHTML(term)}</p>
-<p>Date of Issue: ${escapeHTML(issueDate)}</p>
+      
+<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:20px; text-align:left; margin:15px 0;">
+  <div style="flex:1;">
+    <p>Student: ${escapeHTML(name)}</p>
+    <p>Admission: ${escapeHTML(admission)}</p>
+    <p>Class: ${escapeHTML(studentClass)}</p>
+    <p>Academic Year: ${escapeHTML(academicYear)}</p>
+    <p>Term: ${escapeHTML(term)}</p>
+    <p>Date of Issue: ${escapeHTML(issueDate)}</p>
+  </div>
+  ${photoURL ? '<img src="' + photoURL + '" alt="Student photograph" style="width:110px;height:130px;object-fit:cover;border:2px solid #102b59;border-radius:6px;">' : ''}
+</div>
+
       <table border="1" cellpadding="8" width="100%">
         <tr><th>Subject / Matière</th><th>Mark / Note</th></tr>
         ${rows}
