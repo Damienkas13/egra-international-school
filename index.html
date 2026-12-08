@@ -133,6 +133,14 @@
   }
 }
 
+.school-logo {
+    display: block;
+    width: 100px;
+    height: 120px;
+    object-fit: contain;
+    margin: 0 auto 12px;
+}
+
   </style>
 </head>
 <body>
@@ -353,6 +361,7 @@ const classPosition = document.getElementById("classPosition").value;
 
   document.getElementById("reportResult").innerHTML = `
     <div id="printReport">
+    <img src="egra-school-logo.png" alt="EGRA School Logo" class="school-logo">
       <h2>EGRA INTERNATIONAL SCHOOL</h2>
       <h3>${title}</h3>
       <p>Student: ${escapeHTML(name)}</p>
