@@ -258,6 +258,12 @@ console.log("EGRA INTERNATIONAL SCHOOL connected!");
     <input class="mark" type="number" min="0" max="100" placeholder="Mark / Note">
   </div>
 
+<label>Teacher's Comments / Commentaires de l'enseignant</label>
+<textarea id="teacherComments" rows="4" placeholder="Enter teacher's comments"></textarea>
+
+<label>Class Position / Position en classe</label>
+<input id="classPosition" type="text" placeholder="e.g. 1st out of 30">
+
   <button type="button" onclick="addSubject()">Add Subject / Ajouter matière</button>
   <button type="button" onclick="generateReport()">Generate Report / Générer</button>
 
@@ -295,6 +301,10 @@ function generateReport() {
   const academicYear = document.getElementById("academicYear").value;
 const term = document.getElementById("schoolTerm").value;
 const issueDate = document.getElementById("issueDate").value;
+  
+const teacherComments = document.getElementById("teacherComments").value;
+const classPosition = document.getElementById("classPosition").value;
+
 
   const subjects = document.querySelectorAll(".subject");
   const marks = document.querySelectorAll(".mark");
@@ -358,8 +368,9 @@ const issueDate = document.getElementById("issueDate").value;
       <h3>Total: ${total} / ${count * 100}</h3>
       <h3>${averageLabel}: ${average.toFixed(2)}%</h3>
       <h3>${status}</h3>
-      <p>Class position / Position en classe: To be calculated</p>
-      <p>Teacher's comments / Commentaires de l'enseignant:</p>
+<p>Class position / Position en classe: ${escapeHTML(classPosition || "Not entered")}</p>
+<p>Teacher's comments / Commentaires de l'enseignant: ${escapeHTML(teacherComments || "—")}</p>
+      
       <p>Principal's signature / Signature du directeur: __________</p>
     </div>
     <button type="button" onclick="window.print()">Print / Imprimer PDF</button>
