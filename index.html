@@ -143,6 +143,26 @@
     margin: 0 auto 12px;
 }
 
+    
+    #studentManagement { margin: 28px auto; }
+    #studentManagement input, #studentManagement select, #studentManagement textarea {
+      width: 100%; padding: 11px; margin: 6px 0 14px;
+      border: 1px solid #cbd5e1; border-radius: 7px; font: inherit;
+    }
+    #studentManagement label { display:block; font-weight:600; color:#183d75; }
+    #studentManagement button {
+      background:#183d75; color:white; border:0; padding:11px 18px;
+      border-radius:7px; cursor:pointer; font-weight:600; margin:5px 5px 5px 0;
+    }
+    #studentManagement button.secondary { background:#64748b; }
+    #studentManagement .panel { background:#fff; padding:22px; border-radius:12px;
+      box-shadow:0 3px 12px #00000012; margin-top:16px; }
+    #studentManagement .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    #studentManagement table { width:100%; border-collapse:collapse; margin-top:15px; }
+    #studentManagement th, #studentManagement td { border:1px solid #dbe3ef; padding:9px; text-align:left; }
+    #studentManagement th { background:#183d75; color:#fff; }
+    #studentMessage { margin:10px 0; font-weight:600; }
+    @media(max-width:600px) { #studentManagement { padding:16px; } #studentManagement .panel { overflow-x:auto; } }
   </style>
 </head>
 <body>
@@ -213,6 +233,51 @@
   </div>
 </main>
 
+<section class="container" id="studentManagement">
+  <h2 class="section-title">Student Management / Gestion des élèves</h2>
+  <p>Staff sign-in is required to view or change student records.</p>
+  <div id="staffLoginPanel" class="panel">
+    <h3>Staff Login</h3>
+    <form id="staffLoginForm">
+      <label for="staffEmail">Staff email</label>
+      <input id="staffEmail" type="email" autocomplete="username" required>
+      <label for="staffPassword">Password</label>
+      <input id="staffPassword" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+  <div id="studentWorkspace" hidden>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h3>Register a Student</h3>
+        <button type="button" class="secondary" id="staffSignOut">Sign out</button>
+      </div>
+      <form id="studentForm">
+        <div class="form-grid">
+          <div><label for="newAdmission">Admission number *</label><input id="newAdmission" required></div>
+          <div><label for="newFirstName">First name *</label><input id="newFirstName" required></div>
+          <div><label for="newLastName">Last name *</label><input id="newLastName" required></div>
+          <div><label for="newGender">Gender</label><select id="newGender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></div>
+          <div><label for="newDob">Date of birth</label><input id="newDob" type="date"></div>
+          <div><label for="newClass">Class *</label><select id="newClass" required><option value="">Loading classes…</option></select></div>
+          <div><label for="newGuardian">Guardian name</label><input id="newGuardian"></div>
+          <div><label for="newPhone">Guardian phone</label><input id="newPhone" type="tel"></div>
+        </div>
+        <label for="newAddress">Address</label><textarea id="newAddress" rows="2"></textarea>
+        <button type="submit">Save Student</button>
+        <button type="button" class="secondary" id="refreshStudents">Refresh Records</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Student Records</h3>
+      <div style="overflow-x:auto">
+        <table><thead><tr><th>Admission No.</th><th>Student</th><th>Class</th><th>Guardian</th><th>Status</th></tr></thead>
+        <tbody id="studentRows"><tr><td colspan="5">Sign in to load records.</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <p id="studentMessage" role="status" aria-live="polite"></p>
+</section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -226,6 +291,138 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("EGRA INTERNATIONAL SCHOOL connected!");
+
+const studentMessage = document.getElementById("studentMessage");
+const staffLoginPanel = document.getElementById("staffLoginPanel");
+const studentWorkspace = document.getElementById("studentWorkspace");
+let schoolClasses = [];
+
+function showStudentMessage(message, isError=false) {
+  studentMessage.textContent = message;
+  studentMessage.style.color = isError ? "#b91c1c" : "#166534";
+}
+
+async function loadSchoolClasses() {
+  const { data, error } = await supabaseClient.from("classes")
+    .select("id, class_name, section").order("class_name");
+  if (error) throw error;
+  schoolClasses = data || [];
+  const select = document.getElementById("newClass");
+  select.innerHTML = '<option value="">Choose a class</option>';
+  schoolClasses.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.class_name + (item.section ? " — " + item.section : "");
+    select.appendChild(option);
+  });
+}
+
+async function loadStudentRecords() {
+  const { data, error } = await supabaseClient.from("students")
+    .select("id, admission_number, first_name, last_name, class_id, guardian_name, status")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  const body = document.getElementById("studentRows");
+  body.replaceChildren();
+  if (!data || data.length === 0) {
+    const row = body.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 5;
+    cell.textContent = "No students registered yet.";
+    return;
+  }
+  data.forEach(student => {
+    const row = body.insertRow();
+    const classInfo = schoolClasses.find(c => c.id === student.class_id);
+    [student.admission_number, student.first_name + " " + student.last_name,
+      classInfo ? classInfo.class_name + (classInfo.section ? " — " + classInfo.section : "") : "—",
+      student.guardian_name || "—", student.status || "Active"].forEach(value => {
+        row.insertCell().textContent = value;
+      });
+  });
+}
+
+async function showStudentWorkspace() {
+  staffLoginPanel.hidden = true;
+  studentWorkspace.hidden = false;
+  try {
+    await loadSchoolClasses();
+    await loadStudentRecords();
+    showStudentMessage("Signed in. Student records are available to authorised staff.");
+  } catch (error) {
+    showStudentMessage("Could not load school data: " + error.message, true);
+  }
+}
+
+document.getElementById("staffLoginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  showStudentMessage("Signing in…");
+  const email = document.getElementById("staffEmail").value.trim();
+  const password = document.getElementById("staffPassword").value;
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) showStudentMessage("Sign-in failed: " + error.message, true);
+  else await showStudentWorkspace();
+});
+
+document.getElementById("staffSignOut").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) showStudentMessage("Sign-out failed: " + error.message, true);
+  else {
+    studentWorkspace.hidden = true;
+    staffLoginPanel.hidden = false;
+    showStudentMessage("You have signed out.");
+  }
+});
+
+document.getElementById("studentForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const student = {
+    admission_number: document.getElementById("newAdmission").value.trim(),
+    first_name: document.getElementById("newFirstName").value.trim(),
+    last_name: document.getElementById("newLastName").value.trim(),
+    gender: document.getElementById("newGender").value || null,
+    date_of_birth: document.getElementById("newDob").value || null,
+    class_id: document.getElementById("newClass").value,
+    guardian_name: document.getElementById("newGuardian").value.trim() || null,
+    guardian_phone: document.getElementById("newPhone").value.trim() || null,
+    address: document.getElementById("newAddress").value.trim() || null
+  };
+  if (!student.class_id) {
+    showStudentMessage("Please choose a class.", true);
+    return;
+  }
+  showStudentMessage("Saving student…");
+  const { error } = await supabaseClient.from("students").insert(student);
+  if (error) {
+    showStudentMessage("Could not save student: " + error.message, true);
+    return;
+  }
+  event.target.reset();
+  document.getElementById("newClass").value = "";
+  try {
+    await loadStudentRecords();
+    showStudentMessage("Student saved successfully.");
+  } catch (loadError) {
+    showStudentMessage("Student saved, but records could not refresh: " + loadError.message, true);
+  }
+});
+
+document.getElementById("refreshStudents").addEventListener("click", async () => {
+  try { await loadStudentRecords(); showStudentMessage("Student records refreshed."); }
+  catch (error) { showStudentMessage("Could not refresh records: " + error.message, true); }
+});
+
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) showStudentMessage("Could not check staff session: " + error.message, true);
+  else if (data.session) showStudentWorkspace();
+});
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  if (session && studentWorkspace.hidden) showStudentWorkspace();
+  if (!session) {
+    studentWorkspace.hidden = true;
+    staffLoginPanel.hidden = false;
+  }
+});
 </script>
 <!-- EGRA INTERNATIONAL SCHOOL REPORT CARD MODULE -->
 <section class="card" id="reportCardModule">
