@@ -148,36 +148,48 @@
     background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
   }
+  /* Remove the rest of the website from print layout entirely.
+     visibility:hidden would still reserve space and create blank pages. */
   body * {
-    visibility: hidden !important;
-  }
-  #printReport, #printReport * {
-    visibility: visible !important;
+    display: none !important;
   }
   #printReport {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
+    display: block !important;
+    position: static !important;
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
-    padding: 12mm !important;
+    padding: 10mm !important;
     border: 2px solid #102b59 !important;
     box-shadow: none !important;
     box-sizing: border-box !important;
     background: #ffffff !important;
     color: #172554 !important;
+    font-size: 10pt !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
+  }
+  #printReport * {
+    display: revert !important;
+    visibility: visible !important;
+  }
+  #printReport h2, #printReport h3, #printReport p, #printReport table, #printReport img {
+    break-inside: avoid-page !important;
+    page-break-inside: avoid !important;
   }
   #printReport table {
-    page-break-inside: avoid !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
   }
   .report-actions {
     display: none !important;
   }
-}
+}}
 
 @media print {
   @page { size: A4 portrait; margin: 12mm; }
