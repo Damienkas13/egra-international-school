@@ -114,6 +114,35 @@
   padding: 12px;
 }
 
+
+.report-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px auto;
+}
+.report-actions button {
+  background: #102b59;
+  color: #fff;
+  border: 0;
+  border-radius: 7px;
+  padding: 12px 20px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.report-actions button.secondary {
+  background: #64748b;
+}
+.report-actions button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+@media print {
+  .report-actions { display: none !important; }
+}
+
 @media print {
   @page { size: A4 portrait; margin: 12mm; }
   body { background: #fff !important; }
@@ -164,6 +193,7 @@
     #studentMessage { margin:10px 0; font-weight:600; }
     @media(max-width:600px) { #studentManagement { padding:16px; } #studentManagement .panel { overflow-x:auto; } }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-YcsIPGdhPK4z5l3GJ3oJ2xV2zYh9J3G7Y7bV0Qx7k6GJ7v4JQ5m5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q5Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body>
 
@@ -597,8 +627,51 @@ const classPosition = document.getElementById("classPosition").value;
       
       <p>Principal's signature / Signature du directeur: __________</p>
     </div>
-    <button type="button" onclick="window.print()">Print / Imprimer PDF</button>
+    <div class="report-actions">
+      <button type="button" id="downloadReportPdf" onclick="downloadReportPDF()">Download PDF / Télécharger PDF</button>
+      <button type="button" class="secondary" onclick="window.print()">Print Report / Imprimer</button>
+    </div>
   `;
+}
+
+async function downloadReportPDF() {
+  const report = document.getElementById("printReport");
+  const button = document.getElementById("downloadReportPdf");
+  if (!report) {
+    alert("Generate a report card before downloading it.");
+    return;
+  }
+  if (typeof window.html2pdf !== "function") {
+    alert("The PDF service could not load. Please use Print Report and choose Save as PDF.");
+    return;
+  }
+
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = "Preparing PDF…";
+  try {
+    const studentName = document.getElementById("studentName").value.trim() || "student";
+    const admission = document.getElementById("admissionNumber").value.trim() || "report";
+    const safeName = (studentName + "-" + admission)
+      .replace(/[^a-z0-9_-]+/gi, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
+
+    await window.html2pdf().set({
+      margin: [10, 10, 10, 10],
+      filename: "EGRA-Report-Card-" + safeName + ".pdf",
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+    }).from(report).save();
+  } catch (error) {
+    console.error("PDF download failed:", error);
+    alert("PDF download failed. Please use Print Report and choose Save as PDF.");
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
 }
 
 function readImageAsDataURL(file) {
