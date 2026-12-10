@@ -144,17 +144,31 @@
   margin: 12mm;
 }
 @media print {
+  @page { size: A4 portrait; margin: 12mm; }
   html, body {
-    background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;
+    background: #fff !important;
     height: auto !important;
     overflow: visible !important;
   }
-  /* Remove the rest of the website from print layout entirely.
-     visibility:hidden would still reserve space and create blank pages. */
-  body * {
-    display: none !important;
+
+  /* Hide the site, but keep the report's parent containers in the print tree. */
+  body * { display: none !important; }
+  #studentManagement {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background: #fff !important;
+  }
+  #reportResult {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   #printReport {
     display: block !important;
@@ -166,19 +180,20 @@
     border: 2px solid #102b59 !important;
     box-shadow: none !important;
     box-sizing: border-box !important;
-    background: #ffffff !important;
+    background: #fff !important;
     color: #172554 !important;
     font-size: 10pt !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
     break-inside: avoid-page !important;
     page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   #printReport * {
     display: revert !important;
     visibility: visible !important;
   }
-  #printReport h2, #printReport h3, #printReport p, #printReport table, #printReport img {
+  #printReport h2, #printReport h3, #printReport p,
+  #printReport table, #printReport img {
     break-inside: avoid-page !important;
     page-break-inside: avoid !important;
   }
@@ -186,30 +201,7 @@
     width: 100% !important;
     border-collapse: collapse !important;
   }
-  .report-actions {
-    display: none !important;
-  }
-}}
-
-@media print {
-  @page { size: A4 portrait; margin: 12mm; }
-  body { background: #fff !important; }
-  body * {
-    visibility: hidden;
-  }
-
-  #printReport,
-  #printReport * {
-    visibility: visible;
-  }
-
-  #printReport {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    border: 2px solid #102b59;
-  }
+  .report-actions { display: none !important; }
 }
 
 .school-logo {
