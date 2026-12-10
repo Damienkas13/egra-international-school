@@ -115,6 +115,8 @@
 }
 
 @media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body { background: #fff !important; }
   body * {
     visibility: hidden;
   }
@@ -304,7 +306,7 @@ function addSubject() {
   container.appendChild(mark);
 }
 
-function generateReport() {
+async function generateReport() {
   const name = document.getElementById("studentName").value;
   const admission = document.getElementById("admissionNumber").value;
   const studentClass = document.getElementById("studentClass").value;
@@ -314,7 +316,7 @@ const term = document.getElementById("schoolTerm").value;
 const issueDate = document.getElementById("issueDate").value;
 
 const photoFile = document.getElementById("studentPhoto").files[0];
-const photoURL = photoFile ? URL.createObjectURL(photoFile) : "";
+const photoURL = photoFile ? await readImageAsDataURL(photoFile) : "";
   
 const teacherComments = document.getElementById("teacherComments").value;
 const classPosition = document.getElementById("classPosition").value;
@@ -358,6 +360,8 @@ const classPosition = document.getElementById("classPosition").value;
 
   const average = total / count;
   const passed = average >= 50;
+  const grade = average >= 80 ? "A" : average >= 70 ? "B" : average >= 60 ? "C" : average >= 50 ? "D" : "F";
+  const gradeLabel = language === "fr" ? "Mention" : "Grade";
 
   const title = language === "fr" ? "BULLETIN SCOLAIRE" : "STUDENT REPORT CARD";
   const averageLabel = language === "fr" ? "Moyenne" : "Average";
@@ -389,6 +393,7 @@ const classPosition = document.getElementById("classPosition").value;
       </table>
       <h3>Total: ${total} / ${count * 100}</h3>
       <h3>${averageLabel}: ${average.toFixed(2)}%</h3>
+      <h3>${gradeLabel}: ${grade}</h3>
       <h3>${status}</h3>
 <p>Class position / Position en classe: ${escapeHTML(classPosition || "Not entered")}</p>
 <p>Teacher's comments / Commentaires de l'enseignant: ${escapeHTML(teacherComments || "—")}</p>
@@ -397,6 +402,15 @@ const classPosition = document.getElementById("classPosition").value;
     </div>
     <button type="button" onclick="window.print()">Print / Imprimer PDF</button>
   `;
+}
+
+function readImageAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Could not read student photograph."));
+    reader.readAsDataURL(file);
+  });
 }
 
 function escapeHTML(value) {
