@@ -139,8 +139,44 @@
   opacity: .65;
   cursor: wait;
 }
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
 @media print {
-  .report-actions { display: none !important; }
+  html, body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  #printReport, #printReport * {
+    visibility: visible !important;
+  }
+  #printReport {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 12mm !important;
+    border: 2px solid #102b59 !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    color: #172554 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #printReport table {
+    page-break-inside: avoid !important;
+  }
+  .report-actions {
+    display: none !important;
+  }
 }
 
 @media print {
@@ -628,50 +664,22 @@ const classPosition = document.getElementById("classPosition").value;
       <p>Principal's signature / Signature du directeur: __________</p>
     </div>
     <div class="report-actions">
-      <button type="button" id="downloadReportPdf" onclick="downloadReportPDF()">Download PDF / Télécharger PDF</button>
+      <button type="button" id="downloadReportPdf" onclick="downloadReportPDF()">Save as PDF / Enregistrer en PDF</button>
       <button type="button" class="secondary" onclick="window.print()">Print Report / Imprimer</button>
     </div>
   `;
 }
 
-async function downloadReportPDF() {
+function downloadReportPDF() {
   const report = document.getElementById("printReport");
-  const button = document.getElementById("downloadReportPdf");
   if (!report) {
-    alert("Generate a report card before downloading it.");
-    return;
-  }
-  if (typeof window.html2pdf !== "function") {
-    alert("The PDF service could not load. Please use Print Report and choose Save as PDF.");
+    alert("Generate a report card before saving it as PDF.");
     return;
   }
 
-  const originalText = button.textContent;
-  button.disabled = true;
-  button.textContent = "Preparing PDF…";
-  try {
-    const studentName = document.getElementById("studentName").value.trim() || "student";
-    const admission = document.getElementById("admissionNumber").value.trim() || "report";
-    const safeName = (studentName + "-" + admission)
-      .replace(/[^a-z0-9_-]+/gi, "-")
-      .replace(/-+/g, "-")
-      .replace(/^-|-$/g, "");
-
-    await window.html2pdf().set({
-      margin: [10, 10, 10, 10],
-      filename: "EGRA-Report-Card-" + safeName + ".pdf",
-      image: { type: "jpeg", quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["avoid-all", "css", "legacy"] }
-    }).from(report).save();
-  } catch (error) {
-    console.error("PDF download failed:", error);
-    alert("PDF download failed. Please use Print Report and choose Save as PDF.");
-  } finally {
-    button.disabled = false;
-    button.textContent = originalText;
-  }
+  // Use the browser's native PDF printer. This avoids blank files from
+  // canvas-based PDF conversion and prints only the report card.
+  window.print();
 }
 
 function readImageAsDataURL(file) {
