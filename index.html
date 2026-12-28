@@ -847,8 +847,7 @@ document.getElementById("loadSavedResults").addEventListener("click", async () =
       .from("exam_results")
       .select("marks_obtained,remarks,subjects(subject_name)")
       .eq("student_id", studentId)
-      .eq("examination_id", examId)
-      .order("created_at", { ascending: true });
+      .eq("examination_id", examId);
     if (error) throw error;
     if (!data || !data.length) throw new Error("No saved marks found for this student and examination yet.");
     const container = document.getElementById("subjectMarks");
