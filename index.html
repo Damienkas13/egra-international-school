@@ -643,10 +643,17 @@ async function loadModuleOptions() {
   window.egraClasses = classesRes.data || [];
   window.egraSubjects = subjectsRes.data || [];
   window.egraExams = examsRes.data || [];
-  ["attendanceStudent","paymentStudent","resultStudent"].forEach(id => {
-    const select = document.getElementById(id); select.innerHTML = '<option value="">Choose student</option>';
+  ["attendanceStudent","paymentStudent","resultStudent","reportStudentSelect"].forEach(id => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    select.innerHTML = '<option value="">Choose student</option>';
     window.egraStudents.forEach(s => addOption(id,s.id,s.admission_number+" — "+s.first_name+" "+s.last_name));
   });
+  const reportExam = document.getElementById("reportExamSelect");
+  if (reportExam) {
+    reportExam.innerHTML = '<option value="">Choose examination</option>';
+    window.egraExams.forEach(e => addOption("reportExamSelect",e.id,e.exam_name+" — "+e.academic_year+" — "+e.term));
+  }
   const feeClass = document.getElementById("feePlanClass");
   feeClass.innerHTML = '<option value="">Choose class</option>';
   window.egraClasses.forEach(c => addOption("feePlanClass",c.id,c.class_name+(c.section?" — "+c.section:"")));
@@ -743,6 +750,14 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
 <section class="card" id="reportCardModule">
   <h2>Student Report Cards / Bulletins Scolaires</h2>
 
+  <div class="report-source-controls">
+    <label for="reportStudentSelect">Choose registered student / Choisir un élève</label>
+    <select id="reportStudentSelect"><option value="">Sign in and choose a student</option></select>
+    <label for="reportExamSelect">Choose examination / Choisir un examen</label>
+    <select id="reportExamSelect"><option value="">Choose examination</option></select>
+    <button type="button" id="loadSavedResults">Load Saved Exam Results / Charger les notes</button>
+    <p id="reportLoadMessage" role="status" aria-live="polite"></p>
+  </div>
   <label>Student Name / Nom de l'élève</label>
   <input id="studentName" type="text" placeholder="Student full name">
   
@@ -800,6 +815,66 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
 </footer>
 
 <script>
+function reportLoadMessage(message, isError=false) {
+  const el = document.getElementById("reportLoadMessage");
+  if (el) { el.textContent = message; el.style.color = isError ? "#b91c1c" : "#166534"; }
+}
+
+document.getElementById("reportStudentSelect").addEventListener("change", () => {
+  const student = (window.egraStudents || []).find(s => s.id === document.getElementById("reportStudentSelect").value);
+  if (!student) return;
+  document.getElementById("studentName").value = student.first_name + " " + student.last_name;
+  document.getElementById("admissionNumber").value = student.admission_number;
+  const classInfo = (window.egraClasses || []).find(c => c.id === student.class_id);
+  document.getElementById("studentClass").value = classInfo ? classInfo.class_name + (classInfo.section ? " — " + classInfo.section : "") : "";
+});
+
+document.getElementById("reportExamSelect").addEventListener("change", () => {
+  const exam = (window.egraExams || []).find(e => e.id === document.getElementById("reportExamSelect").value);
+  if (!exam) return;
+  document.getElementById("academicYear").value = exam.academic_year || "2026-2027";
+  document.getElementById("schoolTerm").value = exam.term || "Term 1";
+});
+
+document.getElementById("loadSavedResults").addEventListener("click", async () => {
+  try {
+    await requireStaffSession();
+    const studentId = document.getElementById("reportStudentSelect").value;
+    const examId = document.getElementById("reportExamSelect").value;
+    if (!studentId || !examId) throw new Error("Choose both a student and an examination.");
+    reportLoadMessage("Loading saved marks…");
+    const { data, error } = await supabaseClient
+      .from("exam_results")
+      .select("marks_obtained,remarks,subjects(subject_name)")
+      .eq("student_id", studentId)
+      .eq("examination_id", examId)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    if (!data || !data.length) throw new Error("No saved marks found for this student and examination yet.");
+    const container = document.getElementById("subjectMarks");
+    container.replaceChildren();
+    data.forEach(result => {
+      const subject = document.createElement("input");
+      subject.className = "subject";
+      subject.placeholder = "Subject / Matière";
+      subject.value = result.subjects?.subject_name || "";
+      const mark = document.createElement("input");
+      mark.className = "mark";
+      mark.type = "number";
+      mark.min = 0;
+      mark.max = 100;
+      mark.placeholder = "Mark / Note";
+      mark.value = result.marks_obtained;
+      container.append(subject, mark);
+    });
+    const comments = data.map(r => r.remarks).filter(Boolean);
+    document.getElementById("teacherComments").value = comments.join(" • ");
+    reportLoadMessage(data.length + " saved subject result(s) loaded. You can now generate the report card.");
+  } catch (error) {
+    reportLoadMessage(error.message, true);
+  }
+});
+
 function addSubject() {
   const container = document.getElementById("subjectMarks");
 
