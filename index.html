@@ -213,6 +213,17 @@
 }
 
     
+
+    .module-section { scroll-margin-top: 18px; }
+    .module-section .panel { background:#fff; padding:22px; border-radius:12px; box-shadow:0 3px 12px #00000012; margin:16px 0; }
+    .module-section label { display:block; font-weight:600; color:#183d75; margin-bottom:5px; }
+    .module-section input, .module-section select { width:100%; padding:11px; border:1px solid #cbd5e1; border-radius:7px; font:inherit; }
+    .module-section button { background:#183d75; color:#fff; border:0; padding:11px 18px; border-radius:7px; cursor:pointer; font-weight:600; }
+    .module-section table { width:100%; border-collapse:collapse; margin-top:12px; }
+    .module-section th, .module-section td { border:1px solid #dbe3ef; padding:9px; text-align:left; }
+    .module-section th { background:#183d75; color:#fff; }
+    .module-section [role="status"] { margin-top:10px; font-weight:600; }
+
     #studentManagement { margin: 28px auto; }
     #studentManagement input, #studentManagement select, #studentManagement textarea {
       width: 100%; padding: 11px; margin: 6px 0 14px;
@@ -354,62 +365,96 @@
   </div>
   <p id="studentMessage" role="status" aria-live="polite"></p>
 </section> 
- <section class="container" id="schoolFees">
-    <h2 class="section-title">School Fees / Frais scolaires</h2>
+ 
+<section class="container module-section" id="teacherManagement">
+  <h2 class="section-title">Teacher Management / Gestion des enseignants</h2>
+  <div class="panel">
+    <form id="teacherForm" class="form-grid">
+      <div><label>First name</label><input id="teacherFirst" required></div>
+      <div><label>Last name</label><input id="teacherLast" required></div>
+      <div><label>Phone</label><input id="teacherPhone" type="tel"></div>
+      <div><label>Email</label><input id="teacherEmail" type="email"></div>
+      <div><label>Subject</label><input id="teacherSubject"></div>
+      <div><label>Status</label><select id="teacherStatus"><option>Active</option><option>Inactive</option></select></div>
+      <div style="grid-column:1/-1"><button type="submit">Save Teacher</button></div>
+    </form>
+    <p id="teacherMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div class="panel"><h3>Teacher Records</h3><div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Subject</th><th>Status</th></tr></thead><tbody id="teacherRows"><tr><td colspan="5">Sign in to load records.</td></tr></tbody></table></div></div>
+</section>
 
-    <div class="panel">
-        <h3>Record Student Payment</h3>
+<section class="container module-section" id="attendanceManagement">
+  <h2 class="section-title">Attendance Management / Présences</h2>
+  <div class="panel">
+    <form id="attendanceForm" class="form-grid">
+      <div><label>Student</label><select id="attendanceStudent" required><option value="">Choose student</option></select></div>
+      <div><label>Date</label><input id="attendanceDate" type="date" required></div>
+      <div><label>Status</label><select id="attendanceStatus" required><option>Present</option><option>Absent</option><option>Late</option><option>Excused</option></select></div>
+      <div><label>Remarks</label><input id="attendanceRemarks"></div>
+      <div style="grid-column:1/-1"><button type="submit">Save Attendance</button></div>
+    </form>
+    <p id="attendanceMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div class="panel"><h3>Recent Attendance</h3><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Student</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="4">Sign in to load records.</td></tr></tbody></table></div></div>
+</section>
 
-        <form id="schoolFeesForm">
-            <label>Admission Number</label>
-            <input id="feeAdmission" required>
+<section class="container module-section" id="schoolFees">
+  <h2 class="section-title">School Fees / Frais scolaires</h2>
+  <div class="panel">
+    <h3>Set Class Fees</h3>
+    <form id="feePlanForm" class="form-grid">
+      <div><label>Class</label><select id="feePlanClass" required><option value="">Choose class</option></select></div>
+      <div><label>Academic year</label><input id="feePlanYear" value="2026-2027" required></div>
+      <div><label>Fee name</label><input id="feePlanName" placeholder="Tuition, registration…" required></div>
+      <div><label>Amount</label><input id="feePlanAmount" type="number" min="0.01" step="0.01" required></div>
+      <div><label>Currency</label><select id="feePlanCurrency"><option>USD</option><option>CDF</option></select></div>
+      <div style="grid-column:1/-1"><button type="submit">Save Class Fee</button></div>
+    </form>
+    <p id="feePlanMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div class="panel">
+    <h3>Record Student Payment</h3>
+    <form id="feePaymentForm" class="form-grid">
+      <div><label>Student</label><select id="paymentStudent" required><option value="">Choose student</option></select></div>
+      <div><label>Amount paid</label><input id="paymentAmount" type="number" min="0.01" step="0.01" required></div>
+      <div><label>Currency</label><select id="paymentCurrency"><option>USD</option><option>CDF</option></select></div>
+      <div><label>Payment date</label><input id="paymentDate" type="date"></div>
+      <div><label>Payment method</label><input id="paymentMethod" placeholder="Cash, bank transfer…"></div>
+      <div><label>Reference number</label><input id="paymentReference"></div>
+      <div style="grid-column:1/-1"><label>Description</label><input id="paymentDescription" placeholder="Term or payment note"></div>
+      <div style="grid-column:1/-1"><button type="submit">Save Payment</button></div>
+    </form>
+    <p id="feePaymentMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div class="panel"><h3>Payment Records</h3><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Student</th><th>Amount</th><th>Currency</th><th>Method</th><th>Reference</th></tr></thead><tbody id="feeRecords"><tr><td colspan="6">Sign in to load records.</td></tr></tbody></table></div></div>
+</section>
 
-            <label>Student Name</label>
-            <input id="feeStudent" required>
-
-            <label>Class</label>
-            <input id="feeClass" required>
-
-            <label>Academic Year</label>
-            <input id="feeYear" value="2026-2027">
-
-            <label>Total Fees</label>
-            <input id="feeTotal" type="number" min="0" required>
-
-            <label>Amount Paid</label>
-            <input id="feePaid" type="number" min="0" required>
-
-            <label>Currency</label>
-            <select id="feeCurrency">
-                <option value="CDF">CDF</option>
-                <option value="USD">USD</option>
-            </select>
-
-            <button type="submit">Save Payment</button>
-        </form>
-    </div>
-
-    <div class="panel">
-        <h3>Payment Records</h3>
-        <div style="overflow-x:auto">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Admission No.</th>
-                        <th>Student</th>
-                        <th>Class</th>
-                        <th>Total Fees</th>
-                        <th>Paid</th>
-                        <th>Balance</th>
-                        <th>Currency</th>
-                    </tr>
-                </thead>
-                <tbody id="feeRecords">
-                    <tr><td colspan="7">No payments recorded.</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+<section class="container module-section" id="examinations">
+  <h2 class="section-title">Examinations & Results / Examens et résultats</h2>
+  <div class="panel">
+    <h3>Create Examination</h3>
+    <form id="examForm" class="form-grid">
+      <div><label>Examination name</label><input id="examName" required placeholder="Term 1 Examination"></div>
+      <div><label>Academic year</label><input id="examYear" value="2026-2027" required></div>
+      <div><label>Term</label><select id="examTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option><option>Term 4</option></select></div>
+      <div><label>Exam date</label><input id="examDate" type="date"></div>
+      <div style="grid-column:1/-1"><button type="submit">Save Examination</button></div>
+    </form>
+    <p id="examMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div class="panel">
+    <h3>Enter Student Marks</h3>
+    <form id="resultForm" class="form-grid">
+      <div><label>Examination</label><select id="resultExam" required><option value="">Choose examination</option></select></div>
+      <div><label>Student</label><select id="resultStudent" required><option value="">Choose student</option></select></div>
+      <div><label>Subject</label><select id="resultSubject" required><option value="">Choose subject</option></select></div>
+      <div><label>Marks (out of 100)</label><input id="resultMarks" type="number" min="0" max="100" step="0.01" required></div>
+      <div style="grid-column:1/-1"><label>Remarks</label><input id="resultRemarks"></div>
+      <div style="grid-column:1/-1"><button type="submit">Save Result</button></div>
+    </form>
+    <p id="resultMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div class="panel"><h3>Recent Results</h3><div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Examination</th><th>Subject</th><th>Marks</th><th>Remarks</th></tr></thead><tbody id="resultRows"><tr><td colspan="5">Sign in to load records.</td></tr></tbody></table></div></div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -557,6 +602,143 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
   }
 });
 </script>
+
+<script>
+const moduleMessages = ["teacherMessage","attendanceMessage","feePlanMessage","feePaymentMessage","examMessage","resultMessage"];
+function moduleMessage(id, message, isError=false) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = message; el.style.color = isError ? "#b91c1c" : "#166534"; }
+}
+function addOption(selectId, value, label) {
+  const select = document.getElementById(selectId);
+  const option = document.createElement("option");
+  option.value = value; option.textContent = label; select.appendChild(option);
+}
+function setRows(bodyId, rows, emptyText, colCount) {
+  const body = document.getElementById(bodyId);
+  body.replaceChildren();
+  if (!rows.length) {
+    const tr = body.insertRow(); const td = tr.insertCell();
+    td.colSpan = colCount; td.textContent = emptyText; return;
+  }
+  rows.forEach(values => {
+    const tr = body.insertRow();
+    values.forEach(value => { tr.insertCell().textContent = value == null || value === "" ? "—" : String(value); });
+  });
+}
+async function requireStaffSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) throw error;
+  if (!data.session) throw new Error("Please sign in with an authorised staff account first.");
+}
+async function loadModuleOptions() {
+  const [studentsRes, classesRes, subjectsRes, examsRes] = await Promise.all([
+    supabaseClient.from("students").select("id,admission_number,first_name,last_name,class_id").order("last_name"),
+    supabaseClient.from("classes").select("id,class_name,section").order("class_name"),
+    supabaseClient.from("subjects").select("id,subject_name,class_id").order("subject_name"),
+    supabaseClient.from("examinations").select("id,exam_name,academic_year,term").order("exam_date",{ascending:false})
+  ]);
+  for (const result of [studentsRes,classesRes,subjectsRes,examsRes]) if (result.error) throw result.error;
+  window.egraStudents = studentsRes.data || [];
+  window.egraClasses = classesRes.data || [];
+  window.egraSubjects = subjectsRes.data || [];
+  window.egraExams = examsRes.data || [];
+  ["attendanceStudent","paymentStudent","resultStudent"].forEach(id => {
+    const select = document.getElementById(id); select.innerHTML = '<option value="">Choose student</option>';
+    window.egraStudents.forEach(s => addOption(id,s.id,s.admission_number+" — "+s.first_name+" "+s.last_name));
+  });
+  const feeClass = document.getElementById("feePlanClass");
+  feeClass.innerHTML = '<option value="">Choose class</option>';
+  window.egraClasses.forEach(c => addOption("feePlanClass",c.id,c.class_name+(c.section?" — "+c.section:"")));
+  const subjectSelect = document.getElementById("resultSubject");
+  subjectSelect.innerHTML = '<option value="">Choose subject</option>';
+  window.egraSubjects.forEach(s => addOption("resultSubject",s.id,s.subject_name));
+  const examSelect = document.getElementById("resultExam");
+  examSelect.innerHTML = '<option value="">Choose examination</option>';
+  window.egraExams.forEach(e => addOption("resultExam",e.id,e.exam_name+" — "+e.academic_year+" — "+e.term));
+}
+async function loadTeachers() {
+  const {data,error}=await supabaseClient.from("teachers").select("first_name,last_name,phone,email,subject,status").order("last_name");
+  if(error) throw error;
+  setRows("teacherRows",data.map(t=>[t.first_name+" "+t.last_name,t.phone,t.email,t.subject,t.status]),"No teachers registered.",5);
+}
+async function loadAttendance() {
+  const {data,error}=await supabaseClient.from("attendance").select("attendance_date,status,remarks,students(first_name,last_name,admission_number)").order("attendance_date",{ascending:false}).limit(50);
+  if(error) throw error;
+  setRows("attendanceRows",data.map(a=>[a.attendance_date,a.students ? a.students.admission_number+" — "+a.students.first_name+" "+a.students.last_name : "Student",a.status,a.remarks]),"No attendance recorded.",4);
+}
+async function loadFeePayments() {
+  const {data,error}=await supabaseClient.from("fee_payments").select("payment_date,amount,currency,payment_method,reference_number,students(first_name,last_name,admission_number)").order("payment_date",{ascending:false}).limit(50);
+  if(error) throw error;
+  setRows("feeRecords",data.map(p=>[p.payment_date,p.students ? p.students.admission_number+" — "+p.students.first_name+" "+p.students.last_name : "Student",Number(p.amount).toFixed(2),p.currency,p.payment_method,p.reference_number]),"No payments recorded.",6);
+}
+async function loadResults() {
+  const {data,error}=await supabaseClient.from("exam_results").select("marks_obtained,remarks,students(first_name,last_name),examinations(exam_name),subjects(subject_name)").order("marks_obtained",{ascending:false}).limit(50);
+  if(error) throw error;
+  setRows("resultRows",data.map(r=>[r.students ? r.students.first_name+" "+r.students.last_name : "Student",r.examinations?.exam_name,r.subjects?.subject_name,r.marks_obtained,r.remarks]),"No results entered.",5);
+}
+async function refreshSchoolModules() {
+  await requireStaffSession();
+  await loadModuleOptions();
+  await Promise.all([loadTeachers(),loadAttendance(),loadFeePayments(),loadResults()]);
+}
+document.getElementById("teacherForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try { await requireStaffSession();
+    const {error}=await supabaseClient.from("teachers").insert({first_name:document.getElementById("teacherFirst").value.trim(),last_name:document.getElementById("teacherLast").value.trim(),phone:document.getElementById("teacherPhone").value.trim()||null,email:document.getElementById("teacherEmail").value.trim()||null,subject:document.getElementById("teacherSubject").value.trim()||null,status:document.getElementById("teacherStatus").value});
+    if(error) throw error; e.target.reset(); await loadTeachers(); moduleMessage("teacherMessage","Teacher saved successfully.");
+  } catch(err){moduleMessage("teacherMessage",err.message,true);}
+});
+document.getElementById("attendanceForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try { await requireStaffSession();
+    const payload={student_id:document.getElementById("attendanceStudent").value,attendance_date:document.getElementById("attendanceDate").value,status:document.getElementById("attendanceStatus").value,remarks:document.getElementById("attendanceRemarks").value.trim()||null};
+    const {error}=await supabaseClient.from("attendance").insert(payload);
+    if(error) throw error; e.target.reset(); document.getElementById("attendanceDate").value=new Date().toISOString().slice(0,10); await loadAttendance(); moduleMessage("attendanceMessage","Attendance saved successfully.");
+  } catch(err){moduleMessage("attendanceMessage",err.message,true);}
+});
+document.getElementById("feePlanForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try { await requireStaffSession();
+    const payload={class_id:document.getElementById("feePlanClass").value,academic_year:document.getElementById("feePlanYear").value.trim(),fee_name:document.getElementById("feePlanName").value.trim(),amount:Number(document.getElementById("feePlanAmount").value),currency:document.getElementById("feePlanCurrency").value};
+    const {error}=await supabaseClient.from("school_fees").insert(payload);
+    if(error) throw error; e.target.reset(); document.getElementById("feePlanYear").value="2026-2027"; moduleMessage("feePlanMessage","Class fee saved successfully.");
+  } catch(err){moduleMessage("feePlanMessage",err.message,true);}
+});
+document.getElementById("feePaymentForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try { await requireStaffSession();
+    const payload={student_id:document.getElementById("paymentStudent").value,amount:Number(document.getElementById("paymentAmount").value),currency:document.getElementById("paymentCurrency").value,payment_date:document.getElementById("paymentDate").value||new Date().toISOString().slice(0,10),payment_method:document.getElementById("paymentMethod").value.trim()||null,reference_number:document.getElementById("paymentReference").value.trim()||null,description:document.getElementById("paymentDescription").value.trim()||null};
+    const {error}=await supabaseClient.from("fee_payments").insert(payload);
+    if(error) throw error; e.target.reset(); document.getElementById("paymentDate").value=new Date().toISOString().slice(0,10); await loadFeePayments(); moduleMessage("feePaymentMessage","Payment saved successfully.");
+  } catch(err){moduleMessage("feePaymentMessage",err.message,true);}
+});
+document.getElementById("examForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try { await requireStaffSession();
+    const payload={exam_name:document.getElementById("examName").value.trim(),academic_year:document.getElementById("examYear").value.trim(),term:document.getElementById("examTerm").value,exam_date:document.getElementById("examDate").value||null};
+    const {error}=await supabaseClient.from("examinations").insert(payload);
+    if(error) throw error; e.target.reset(); document.getElementById("examYear").value="2026-2027"; await loadModuleOptions(); moduleMessage("examMessage","Examination saved successfully.");
+  } catch(err){moduleMessage("examMessage",err.message,true);}
+});
+document.getElementById("resultForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try { await requireStaffSession();
+    const payload={examination_id:document.getElementById("resultExam").value,student_id:document.getElementById("resultStudent").value,subject_id:document.getElementById("resultSubject").value,marks_obtained:Number(document.getElementById("resultMarks").value),remarks:document.getElementById("resultRemarks").value.trim()||null};
+    const {error}=await supabaseClient.from("exam_results").upsert(payload,{onConflict:"examination_id,student_id,subject_id"});
+    if(error) throw error; e.target.reset(); await loadResults(); moduleMessage("resultMessage","Student result saved successfully.");
+  } catch(err){moduleMessage("resultMessage",err.message,true);}
+});
+document.getElementById("paymentDate").value=new Date().toISOString().slice(0,10);
+document.getElementById("attendanceDate").value=new Date().toISOString().slice(0,10);
+supabaseClient.auth.getSession().then(({data})=>{
+  if(data?.session) refreshSchoolModules().catch(err=>moduleMessages.forEach(id=>moduleMessage(id,err.message,true)));
+});
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  if(session) refreshSchoolModules().catch(err=>moduleMessages.forEach(id=>moduleMessage(id,err.message,true)));
+});
+</script>
+
 <!-- EGRA INTERNATIONAL SCHOOL REPORT CARD MODULE -->
 <section class="card" id="reportCardModule">
   <h2>Student Report Cards / Bulletins Scolaires</h2>
