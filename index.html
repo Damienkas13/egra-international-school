@@ -243,6 +243,50 @@
     #studentManagement th { background:#183d75; color:#fff; }
     #studentMessage { margin:10px 0; font-weight:600; }
     @media(max-width:600px) { #studentManagement { padding:16px; } #studentManagement .panel { overflow-x:auto; } }
+
+    /* Report-card form layout */
+    #reportCardModule { max-width: 1100px; margin: 28px auto; }
+    #reportCardModule h2 { color:#102b59; margin-bottom:20px; }
+    #reportCardModule h3 { color:#183d75; margin:18px 0 10px; }
+    #reportCardModule label { display:block; font-weight:600; color:#183d75; margin:12px 0 6px; }
+    #reportCardModule input,
+    #reportCardModule select,
+    #reportCardModule textarea {
+      width:100%; min-width:0; padding:11px 12px; margin:0;
+      border:1px solid #cbd5e1; border-radius:7px; font:inherit;
+      background:#fff; color:#172554;
+    }
+    #reportCardModule input:focus,
+    #reportCardModule select:focus,
+    #reportCardModule textarea:focus {
+      outline:2px solid #93c5fd; border-color:#2563eb;
+    }
+    #reportCardModule button {
+      background:#183d75; color:#fff; border:0; border-radius:7px;
+      padding:11px 17px; margin:10px 8px 0 0; font:inherit;
+      font-weight:600; cursor:pointer;
+    }
+    #reportCardModule .report-source-controls {
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px 14px; align-items:end; padding:16px;
+      background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;
+    }
+    #reportCardModule .report-source-controls label { margin:0 0 4px; }
+    #reportCardModule .report-source-controls button,
+    #reportCardModule .report-source-controls p { grid-column:1/-1; }
+    #reportCardModule #subjectMarks {
+      display:grid; grid-template-columns:minmax(0,2fr) minmax(110px,1fr);
+      gap:10px; margin:10px 0 18px;
+    }
+    #reportCardModule #teacherComments { resize:vertical; }
+    @media(max-width:650px) {
+      #reportCardModule { padding:18px; }
+      #reportCardModule .report-source-controls { grid-template-columns:1fr; }
+      #reportCardModule .report-source-controls button,
+      #reportCardModule .report-source-controls p { grid-column:auto; }
+      #reportCardModule #subjectMarks { grid-template-columns:minmax(0,1fr) minmax(90px,.7fr); }
+      #reportCardModule #printReport { padding:18px; }
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 </head>
